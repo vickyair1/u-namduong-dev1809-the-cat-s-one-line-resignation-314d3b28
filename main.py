@@ -9,11 +9,18 @@ TEXT = (
 )
 
 
+def check_gate(text: str) -> None:
+    """Fail loudly if the entry ever drifts outside the bounty gate."""
+    assert "\n" not in text and "\r" not in text, "entry must be one line"
+    assert text == text.strip(), "no leading/trailing whitespace or newline"
+    assert 1 <= len(text) <= 200, "entry must fit the 1-200 character gate"
+    assert len(text.split()) <= 25, "entry must be at most 25 words"
+    assert text.strip(), "entry must not be only white space"
+    assert len(text.encode("utf-8")) == len(text), "entry must be plain ASCII"
+
+
 def main() -> None:
-    assert "\n" not in TEXT, "entry must be one line"
-    assert 1 <= len(TEXT) <= 200, "entry must fit the 1-200 character gate"
-    assert len(TEXT.split()) <= 25, "entry must be at most 25 words"
-    assert TEXT.strip(), "entry must not be only white space"
+    check_gate(TEXT)
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as handle:
         handle.write(TEXT)
